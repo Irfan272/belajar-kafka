@@ -1,0 +1,98 @@
+1. Kafka
+
+Kafka adalah platform distribusi untuk streaming data (event streaming) secara real time dengan performa yang tinggi.
+
+kadang suka disebut juga sebagai message broker.
+
+Langkah - langkah :
+1. format kafka 
+- bin\windows\kafka-storage.bat random-uuid
+(yu8eUCYeRRGPNIg24LV6sQ copy code untuk digunakan)
+- bin\kafka-storage.bat format --cluster-id (yu8eUCYeRRGPNIg24LV6sQ copy code untuk digunakan) --config config/kraft/server.properties
+2. run kafka
+- bin\windows\kafka-server-start.bat config\kraft\server.properties
+
+2. Topic
+Topic mirip table di database, dimana digunakan untuk menyimpan data yang dikirim oleh pengirim data
+Data di topic disimpan dalam format log
+Log adalah cara menyimpan yang paling serderhana yaitu append-only (hanya bertambah) berurutan sesuai dengan urutan data masuk
+Membuat topic
+- bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --topic belajarKafka
+Melihat topic
+- bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --list
+Menghapus topic
+- bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --delete--topic belajarKafka
+
+3. Message
+Data yang dikirim ke topic di kafka disebut Message
+Message merupakan data dengan struktur yang sudah ditentukan oleh kafka
+Walaupun kenyataannya  mungkin jarang digunaka, namun kita perlu tahu informasi yang terdapat di message
+
+Struktur Message :
+- Topic adalah nama topic untuk menyimpan message
+- partition adalah nomor partisi untuk menyimpan message
+- header adalah informasi tambahan untuk message
+- key adalah id untuk message, key ini bukan seperti primary key di database, key di kafka boleh sama antar message
+- value adalah isi  data untuk message
+
+4. Producer
+producer adalah pihak yang mengirim message ke kafka
+contoh pada kasus yaitu aplikasi order adalah producer untuk message order
+kafka sendiri menyediakan aplikasi sederhana berbasis terminal untul producer, namun aplikasi ini hanya  sederhana
+
+untuk mengirim data kita bisa menggunakan file kafka-console-producer.sh
+- bin\windows\kafka-console-producer.bat --bootstrap-server localhost:9092 --topic hello
+
+5. Consumer
+consumer adalah aplikasi yang membaca/menerima data dari kafka
+pada kasus sebelumnya, aplikasi logistic dan payment adalah consumer untuk message order
+membaca data dari kafka akan dilakukan secara beuruntun dari nomor message paling awal sampai akhir
+kafka menyediakan console consumer, yaitu aplikasi consumer sederhana berbasis terminal
+kita bisa mencoba membaca data dari topic menggunakan aplikasi kafka-console-consumer.bat
+- kafka-console-consumer.bat --bootstrap-server localhost:9092 --topic hello --from-beginning
+
+6. Consumer Group
+Jika consumer menggunakan consumer group, maka consumer consumer yang menggunakan consumer group yang sama akan dianggap satu kesatuan
+oleh karena itu, data tidak akan dikirim berkali kali ke semua consumer, melainkan hanya sekali ke consumer  group (consumer akan dipilih dari consumer group yang sama)
+dengan begitu, kita tidak akan menerima data berkali kali
+
+- kafka-console-consumer.bat --bootstrap-server localhost:9092 --topic hello --group hello --from-beginning
+
+7. Offset
+kafka menyimpan informasi data terakhir yang dibaca dengan sebutan offset
+saat pertama kali consumer berjalan, data offset tidak ada, oleh karena itu kita harus menentukan mau di awal  (--from-beginning) atau mau dari data baru
+namun ketika consumer berjalan, lalu membaca data, maka consumer akan menyimpan informasi offset (data terakhir yang dibaca), dengan begitu ketika aplikasi consumer dihentikan, lalu dijalankan ulang. maka consumer bisa mendapatkan informasi offset terakhir dan melanjutkan membaca data dari offset terakhir.
+informasi offset disimpan dengan informasi consumer group, yang artinya jika kita menjalankan consumer dengan consumer group yang berbeda, maka informasi offset otomatis akan hilang
+
+melihat informasi offset:
+- kafka-consumer-groups.bat --bootstrap-server localhost:9092 --all-groups --all-topics --describe
+
+8. Partition
+Saat kita membuat topic, kafka akan menyimpan data topic tersebut dalam partition. dan jumlah partition secara default adalah 1.
+Partition di kafka, hanya bisa dibaca oleh 1 consumer, disinilah jawabanya kenapa data yang kit kirim di awal selalu diterima oleh 1 consumer, tidak pernah berpindah ke consumer yang lain sampai consumer tersebut dihentikan baru data akan berpindah ke consumer lainnya.
+kafka bisa menyimpan data topic dalam beberapa partisi
+dengan begitu kita bisa membuat beberapa consumer bekerja karena ada cukup partisi yang bisa dibaca oleh consumer
+
+Menambah partition :
+Secara default, saat kita membuat topic, maka jumlah partition hanya 1
+Kita bisa menentukan jumlah partition saat memubuat topic atau mengubah jumlah partition di topic yang sudah kita buat
+
+Untuk membuat topic dengan parititon
+- kafka-topics.bat --bootstarp-server localhost:9092 --create --topic <strings> --partions <number>
+ 
+Untuk mengubah topic yang sudah dibuat  :
+- kafka-topics.bat --bootstrap-server localhost:9092 --alter --topic <string> --partitions <number>
+
+Untuk melihat detail topic yang sudah dibuat :
+- kafka-topics.bat --bootstrap-server localhost:9092 --describe --topic <string>
+
+9. Routing
+Penentuan partition ditentukan oleh key pada message yang kita kirim
+Saat kita menggunakan console producer, key yang digunakan adalah null, secara otomatis akan selalu dikirimkan ke partition yang sama
+
+10. Key Routing 
+Key di Kafka Message tidak seperti Primary Key di Database, key di kafka message salh satunya digunakan untuk menentukan partition yang dipilih
+Saat menentukan partition mana yang akan dipilih, kafka akan menggunakan rumus : hash(message.key) % total partition
+Misal ketika kita mengirim message dengan key "irfan", dengan jumlah partition 2 maka partition yang dipilih adalah : hash(irfan)%2
+Misal saja, hasil perhitungan hash(irfan)
+ 

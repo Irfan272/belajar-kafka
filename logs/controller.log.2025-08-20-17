@@ -1,0 +1,6 @@
+[2025-08-20 17:37:24,943] INFO [QuorumController id=1] Fencing broker 1 because its session has timed out. (org.apache.kafka.controller.ReplicationControlManager)
+[2025-08-20 17:37:24,992] INFO [QuorumController id=1] handleBrokerFenced: changing 52 partition(s) (org.apache.kafka.controller.ReplicationControlManager)
+[2025-08-20 17:37:24,996] INFO [QuorumController id=1] Replayed BrokerRegistrationChangeRecord modifying the registration for broker 1: BrokerRegistrationChangeRecord(brokerId=1, brokerEpoch=6, fenced=1, inControlledShutdown=0, logDirs=[]) (org.apache.kafka.controller.ClusterControlManager)
+[2025-08-20 17:37:25,136] INFO [QuorumController id=1] The request from broker 1 to unfence has been granted because it has caught up with the offset of its register broker record 6. (org.apache.kafka.controller.BrokerHeartbeatManager)
+[2025-08-20 17:37:25,139] INFO [QuorumController id=1] handleBrokerUnfenced: changing 52 partition(s) (org.apache.kafka.controller.ReplicationControlManager)
+[2025-08-20 17:37:25,140] INFO [QuorumController id=1] Replayed BrokerRegistrationChangeRecord modifying the registration for broker 1: BrokerRegistrationChangeRecord(brokerId=1, brokerEpoch=6, fenced=-1, inControlledShutdown=0, logDirs=[]) (org.apache.kafka.controller.ClusterControlManager)
